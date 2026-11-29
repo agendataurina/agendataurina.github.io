@@ -117,7 +117,7 @@ function vCal(){setNav('n-cal');titulo('Calendario');const ks=Object.values(DAYS
   h+='</div></div>';});return intro('Calendario de festejos populares y festejos taurinos. Pulsa un día marcado en rojo para ver los pueblos que tienen festejos, con sus horarios, ganaderías, peñas y toros. El número pequeño indica cuántos pueblos celebran festejos ese día.')+h;}
 function vDia(k){setNav('');const d=DAYS[k];titulo(d?d.t:'Día');return listaDia(d);}
 function vProvs(){setNav('n-prov');titulo('Provincias');return intro('Festejos ordenados por provincias. En cada provincia encontrarás los pueblos con fiestas próximas y, dentro de cada pueblo, el cartel oficial, el programa taurino de cada día y la ubicación en el mapa.')+ORDEN_PROV.filter(p=>PROV[p]).map(p=>'<a class="tile" href="#pr/'+encodeURIComponent(p)+'"><img src="'+IMG+'seccs/'+PROV_ID[p]+'_ico.png" onerror="this.style.visibility=\'hidden\'"><span>'+p+'<small>'+PROV[p].length+' festejos</small></span></a>').join('');}
-function tile(id){const s=S[id];if(!s)return '';const c1=s.c[0];return '<a class="tile" href="#p/'+id+'"><img src="'+ico(id)+'" onerror="this.style.visibility=\'hidden\'"><span>'+esc(s.t)+'<small>'+esc(c1?c1.t:'')+'</small></span></a>';}
+function tile(id){const s=S[id];if(!s)return '';const c1=s.c.find(c=>c.t)||s.c[0];return '<a class="tile" href="#p/'+id+'"><img src="'+ico(id)+'" onerror="this.style.visibility=\'hidden\'"><span>'+esc(s.t)+'<small>'+esc(c1?c1.t:'')+'</small></span></a>';}
 function vProv(p){setNav('');titulo(p);const l=PROV[p]||[];return intro('Pueblos de esta zona con festejos populares y festejos taurinos próximos. Entra en cada pueblo para ver el cartel, los horarios y los toros de cada día.')+(l.length?l.map(tile).join(''):'<div class="vacio">Sin festejos ahora mismo.</div>');}
 function vBus(){setNav('n-bus');titulo('Buscar');setTimeout(()=>{const i=document.getElementById('q');i.focus();i.oninput=()=>{document.getElementById('res').innerHTML=res(i.value);};},0);
  return intro('Busca en toda la agenda por el nombre del pueblo, la ganadería, el nombre del toro o la peña organizadora.')+'<input id="q" class="search" placeholder="Pueblo, ganadería, toro, peña…"><div id="res">'+res('')+'</div>';}
@@ -126,9 +126,9 @@ function res(q){q=norm(q).trim();if(q.length<2)return '<div class="vacio">Escrib
 function vPueblo(id){setNav('');const s=S[id];if(!s){titulo('Festejo finalizado');return '<div class="card"><div class="d" style="padding-top:14px">Este festejo ya se ha celebrado o ya no está en la agenda. Consulta los festejos de hoy y de los próximos días:</div><div class="btns"><a class="btn" href="#hoy">Ver festejos de hoy</a></div></div>'+proximos();}titulo(s.t);
  return s.c.map((c,i)=>{const fotos=c.o.filter(o=>o[2]);const btns=c.o.filter(o=>!o[2]);const su=/SUSPEND|APLAZ/i.test(c.t);
   let h='<div class="card'+(su?' susp':'')+'">';
-  if(i===0&&c.m)h+='<img class="main" src="'+IMG+'cards/c2286063_'+c.i+'_main.png" alt="Cartel">';
-  h+='<div class="hd"><div><h2>'+esc(c.t)+'</h2>'+(c.s?'<h3>'+esc(c.s)+'</h3>':'')+'</div></div>';
-  if(i>0&&c.m)h+='<img class="main" src="'+IMG+'cards/c2286063_'+c.i+'_main.png" alt="">';
+  if(c.m&&(i===0||!/📅/.test(c.t)))h+='<img class="main" src="'+IMG+'cards/c2286063_'+c.i+'_main.png" alt="Cartel">';
+  if(c.t||c.s)h+='<div class="hd"><div><h2>'+esc(c.t)+'</h2>'+(c.s?'<h3>'+esc(c.s)+'</h3>':'')+'</div></div>';
+  if(c.m&&i>0&&/📅/.test(c.t))h+='<img class="main" src="'+IMG+'cards/c2286063_'+c.i+'_main.png" alt="">';
   if(c.d)h+='<div class="d">'+esc(c.d)+'</div>';
   if(fotos.length)h+='<div class="fotos">'+fotos.map(o=>'<figure><img loading="lazy" src="'+IMG+'cards/o2286063_'+o[0]+'.png" alt="">'+(o[1]?'<figcaption>'+esc(o[1])+'</figcaption>':'')+'</figure>').join('')+'</div>';
   if(btns.length)h+='<div class="btns">'+btns.map(o=>o[4]?'<a class="btn ubi" target="_blank" rel="noopener" href="'+esc(o[4])+'">'+esc(o[1])+' ↗</a>':(o[3]&&o[3]!=='0'?'<a class="btn" href="#p/'+o[3]+'">'+esc(o[1])+'</a>':'')).join('')+'</div>';
